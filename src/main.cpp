@@ -47,6 +47,31 @@ static void unlockItem(int id, int t) {
     }
 }
 
+// Replaces the locked-looking icon button in the icon kit with a fresh unlocked one.
+static void refreshIconButtons(CCNode* node, int id, int unlockType) {
+    if (!node) return;
+    auto children = node->getChildren();
+    if (!children) return;
+    for (auto child : CCArrayExt<CCNode*>(children)) {
+        if (auto btn = typeinfo_cast<CCMenuItemSpriteExtra*>(child)) {
+            if (btn->getTag() == id) {
+                if (auto old = typeinfo_cast<GJItemIcon*>(btn->getNormalImage())) {
+                    auto fresh = GJItemIcon::createBrowserIcon(static_cast<UnlockType>(unlockType), id);
+                    if (fresh) {
+                        fresh->setScale(old->getScale());
+                        btn->setNormalImage(fresh);
+                        fresh->setAnchorPoint({0.5f, 0.5f});
+                        auto size = btn->getContentSize();
+                        fresh->setPosition({size.width / 2.f, size.height / 2.f});
+                    }
+                    continue;
+                }
+            }
+        }
+        refreshIconButtons(child, id, unlockType);
+    }
+}
+
 class $modify(UnlockerItemInfoPopup, ItemInfoPopup) {
     struct Fields {
         int m_id = 0;
@@ -99,6 +124,9 @@ class $modify(UnlockerItemInfoPopup, ItemInfoPopup) {
     void finishUnlock() {
         unlockItem(m_fields->m_id, m_fields->m_type);
         GameManager::get()->save(false);
+        if (!isColorType(m_fields->m_type)) {
+            refreshIconButtons(CCDirector::get()->getRunningScene(), m_fields->m_id, m_fields->m_type);
+        }
         Notification::create("Icon unlocked", NotificationIcon::Success)->show();
         this->onClose(nullptr);
     }
