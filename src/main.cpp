@@ -90,7 +90,7 @@ class $modify(UnlockerItemInfoPopup, ItemInfoPopup) {
 
     void finishUnlock() {
         unlockItem(m_fields->m_id, m_fields->m_type);
-        GameManager::get()->save();
+        GameManager::get()->save(false);
         Notification::create("Icon unlocked", NotificationIcon::Success)->show();
         this->onClose(nullptr);
     }
