@@ -68,8 +68,16 @@ class $modify(UnlockerItemInfoPopup, ItemInfoPopup) {
         spr->setScale(0.8f);
         auto btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(UnlockerItemInfoPopup::onUnlockIcon));
         btn->setID("unlock-icon-button"_spr);
-        btn->setPosition({0.f, BUTTON_OFFSET_Y});
-        m_buttonMenu->addChild(btn);
+
+        auto winSize = CCDirector::get()->getWinSize();
+        btn->setPosition({winSize.width / 2.f, winSize.height / 2.f + BUTTON_OFFSET_Y});
+
+        auto menu = CCMenu::create();
+        menu->setID("unlock-icon-menu"_spr);
+        menu->setPosition({0.f, 0.f});
+        menu->setTouchPriority(m_buttonMenu->getTouchPriority());
+        menu->addChild(btn);
+        m_mainLayer->addChild(menu, 100);
         return true;
     }
 
