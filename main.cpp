@@ -1,0 +1,97 @@
+#include <Geode/Geode.hpp>
+#include <Geode/modify/ItemInfoPopup.hpp>
+
+using namespace geode::prelude;
+
+// Offset of the Unlock button from the screen center. Tweak if it overlaps the popup.
+static constexpr float BUTTON_OFFSET_Y = -118.f;
+
+static bool isColorType(int t) {
+    return t == 2 || t == 3;
+}
+
+static bool toIconType(int t, IconType& out) {
+    switch (t) {
+        case 1:  out = IconType::Cube; return true;
+        case 4:  out = IconType::Ship; return true;
+        case 5:  out = IconType::Ball; return true;
+        case 6:  out = IconType::Ufo; return true;
+        case 7:  out = IconType::Wave; return true;
+        case 8:  out = IconType::Robot; return true;
+        case 9:  out = IconType::Spider; return true;
+        case 10: out = IconType::Special; return true;
+        case 11: out = IconType::DeathEffect; return true;
+        case 13: out = IconType::Swing; return true;
+        case 14: out = IconType::Jetpack; return true;
+        default: return false;
+    }
+}
+
+static bool isUnlocked(int id, int t) {
+    auto gm = GameManager::get();
+    if (isColorType(t)) {
+        return gm->isColorUnlocked(id, static_cast<UnlockType>(t));
+    }
+    IconType icon;
+    if (!toIconType(t, icon)) return true;
+    return gm->isIconUnlocked(id, icon);
+}
+
+static void unlockItem(int id, int t) {
+    auto gm = GameManager::get();
+    if (isColorType(t)) {
+        gm->unlockColor(id, static_cast<UnlockType>(t));
+    } else {
+        IconType icon;
+        if (toIconType(t, icon)) gm->unlockIcon(id, icon);
+    }
+}
+
+class $modify(UnlockerItemInfoPopup, ItemInfoPopup) {
+    struct Fields {
+        int m_id = 0;
+        int m_type = 0;
+    };
+
+    bool init(int itemID, UnlockType type) {
+        if (!ItemInfoPopup::init(itemID, type)) return false;
+
+        int t = static_cast<int>(type);
+        m_fields->m_id = itemID;
+        m_fields->m_type = t;
+
+        IconType dummy;
+        if (!isColorType(t) && !toIconType(t, dummy)) return true;
+        if (isUnlocked(itemID, t)) return true;
+
+        auto spr = ButtonSprite::create("Unlock icon");
+        spr->setScale(0.8f);
+        auto btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(UnlockerItemInfoPopup::onUnlockIcon));
+        btn->setID("unlock-icon-button"_spr);
+        btn->setPosition({0.f, BUTTON_OFFSET_Y});
+        m_buttonMenu->addChild(btn);
+        return true;
+    }
+
+    void onUnlockIcon(CCObject*) {
+        if (Mod::get()->getSettingValue<bool>("confirm")) {
+            createQuickPopup(
+                "Unlock icon",
+                "Unlock this icon?",
+                "Cancel", "Unlock",
+                [this](auto, bool yes) {
+                    if (yes) this->finishUnlock();
+                }
+            );
+        } else {
+            this->finishUnlock();
+        }
+    }
+
+    void finishUnlock() {
+        unlockItem(m_fields->m_id, m_fields->m_type);
+        GameManager::get()->save();
+        Notification::create("Icon unlocked", NotificationIcon::Success)->show();
+        this->onClose(nullptr);
+    }
+};
