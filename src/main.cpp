@@ -56,7 +56,7 @@ static void refreshIconButtons(CCNode* node, int id, int unlockType) {
         if (auto btn = typeinfo_cast<CCMenuItemSpriteExtra*>(child)) {
             if (btn->getTag() == id) {
                 if (auto old = typeinfo_cast<GJItemIcon*>(btn->getNormalImage())) {
-                    auto fresh = GJItemIcon::createBrowserIcon(static_cast<UnlockType>(unlockType), id);
+                    auto fresh = GJItemIcon::createBrowserItem(static_cast<UnlockType>(unlockType), id);
                     if (fresh) {
                         fresh->setScale(old->getScale());
                         btn->setNormalImage(fresh);
