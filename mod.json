@@ -1,17 +1,48 @@
 {
   "geode": "6.1.0",
-  "gd": { "android": "2.2091" },
+  "gd": {
+    "android": "2.2091"
+  },
   "version": "v1.0.0",
   "id": "orfumgd.icon-unlocker",
   "name": "Icon Unlocker",
   "developer": "OrfumGD",
   "description": "Unlock locked icons one at a time from the icon kit instead of all at once.",
-  "tags": ["cheat", "customization"],
+  "tags": [
+    "cheat",
+    "customization"
+  ],
   "settings": {
     "confirm": {
       "type": "bool",
       "name": "Confirm before unlocking",
       "default": true
+    },
+    "sound": {
+      "type": "bool",
+      "name": "Play unlock sound",
+      "default": true
+    },
+    "sound-file": {
+      "type": "string",
+      "name": "Unlock sound",
+      "description": "Which sound plays when you unlock an icon. Try them until one sounds right.",
+      "default": "reward01.ogg",
+      "one-of": [
+        "reward01.ogg",
+        "chestOpen01.ogg",
+        "chestClick.ogg",
+        "secretKey.ogg",
+        "unlockPath.ogg",
+        "achievement_01.ogg",
+        "gold01.ogg",
+        "unlock.wav"
+      ]
     }
+  },
+  "resources": {
+    "files": [
+      "unlock.wav"
+    ]
   }
 }
