@@ -127,6 +127,11 @@ class $modify(UnlockerItemInfoPopup, ItemInfoPopup) {
         if (!isColorType(m_fields->m_type)) {
             refreshIconButtons(CCDirector::get()->getRunningScene(), m_fields->m_id, m_fields->m_type);
         }
+        if (Mod::get()->getSettingValue<bool>("sound")) {
+            std::string name = Mod::get()->getSettingValue<std::string>("sound-file");
+            if (name == "unlock.wav") name = "unlock.wav"_spr;
+            FMODAudioEngine::sharedEngine()->playEffect(name, 1.f, 0.f, 1.f);
+        }
         Notification::create("Icon unlocked", NotificationIcon::Success)->show();
         this->onClose(nullptr);
     }
